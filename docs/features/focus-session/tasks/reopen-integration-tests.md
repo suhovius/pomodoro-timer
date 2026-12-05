@@ -3,7 +3,7 @@ id: T11
 title: "Add app-level tests for reopening, bad saved data and refused writes"
 layer: "tests"
 deps: ["T10"]
-blocks: []
+blocks: ["T12"]
 acs: ["AC-03", "AC-04", "AC-05", "AC-06", "AC-08", "AC-09", "AC-10", "AC-11", "AC-12", "AC-13", "AC-14"]
 files_hint: ["src/ui/App.reopen.test.tsx"]
 owner: "Suhovius"

@@ -3,7 +3,7 @@ id: T13
 title: "Keep keyboard focus after actions and announce state changes"
 layer: "ui"
 deps: ["T12"]
-blocks: []
+blocks: ["T14"]
 acs: ["AC-01", "AC-03", "AC-04", "AC-05", "AC-06"]
 files_hint: ["src/ui/FocusTimer.tsx", "src/ui/FocusTimer.module.css", "src/ui/FocusTimer.test.tsx"]
 owner: "Suhovius"
