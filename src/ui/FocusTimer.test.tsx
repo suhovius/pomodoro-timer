@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import type { FocusView } from '../domain/focusSession'
 import { FocusTimer } from './FocusTimer'
@@ -79,5 +80,91 @@ describe('FocusTimer states', () => {
     for (const [key, mock] of Object.entries(actions)) {
       expect(mock).toHaveBeenCalledTimes(key === action ? 1 : 0)
     }
+  })
+})
+
+const VIEWS: Record<FocusView['state'], FocusView> = {
+  ready: { state: 'ready' },
+  running: { state: 'running', remainingMs: 1_500_000 },
+  paused: { state: 'paused', remainingMs: 754_000 },
+  completed: { state: 'completed' },
+}
+
+/** The screen with actions that really move it to the next state. */
+function Harness({ initial }: { initial: FocusView['state'] }) {
+  const [state, setState] = useState(initial)
+
+  return (
+    <>
+      <FocusTimer
+        view={VIEWS[state]}
+        start={() => setState('running')}
+        pause={() => setState('paused')}
+        resume={() => setState('running')}
+        stop={() => setState('ready')}
+      />
+      <button type="button" onClick={() => setState('completed')}>
+        time runs out
+      </button>
+    </>
+  )
+}
+
+/** Focuses a button and activates it, as a keyboard user does. */
+function activate(name: string) {
+  const button = screen.getByRole('button', { name })
+  button.focus()
+  fireEvent.click(button)
+}
+
+describe('keyboard focus', () => {
+  test.each<[string, FocusView['state'], string, string]>([
+    ['AC-01 start', 'ready', 'Start focus session', 'Pause'],
+    ['AC-01 start after a completion', 'completed', 'Start focus session', 'Pause'],
+    ['AC-04 pause', 'running', 'Pause', 'Resume'],
+    ['AC-05 resume', 'paused', 'Resume', 'Pause'],
+    ['AC-06 stop while running', 'running', 'Stop', 'Start focus session'],
+    ['AC-06 stop while paused', 'paused', 'Stop', 'Start focus session'],
+  ])('%s leaves focus on the first action of the new state', (_, initial, pressed, expected) => {
+    render(<Harness initial={initial} />)
+
+    activate(pressed)
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: expected }))
+  })
+
+  test('AC-03 completion keeps focus that was on the first action', () => {
+    render(<Harness initial="running" />)
+    screen.getByRole('button', { name: 'Pause' }).focus()
+
+    fireEvent.click(screen.getByRole('button', { name: 'time runs out' }))
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Start focus session' }),
+    )
+  })
+
+  test('opening the screen does not take focus', () => {
+    render(<Harness initial="running" />)
+
+    expect(document.activeElement).toBe(document.body)
+  })
+})
+
+describe('announcing the state', () => {
+  test('AC-03 the state label changes inside one status region that leaves out the time', () => {
+    render(<Harness initial="ready" />)
+    const status = screen.getByRole('status')
+    expect(status.textContent).toBe('')
+
+    activate('Start focus session')
+    expect(status.textContent).toBe('Focus session running')
+
+    activate('Pause')
+    expect(status.textContent).toBe('Paused')
+
+    fireEvent.click(screen.getByRole('button', { name: 'time runs out' }))
+    expect(status.textContent).toBe('Focus session completed')
+    expect(screen.getByRole('status')).toBe(status)
   })
 })

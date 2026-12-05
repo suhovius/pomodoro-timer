@@ -280,7 +280,7 @@
         "src/ui/FocusTimer.test.tsx"
       ],
       "file": "docs/features/focus-session/tasks/keyboard-focus-and-status.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

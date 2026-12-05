@@ -9,8 +9,8 @@ files_hint: ["src/ui/FocusTimer.tsx", "src/ui/FocusTimer.module.css", "src/ui/Fo
 owner: "Suhovius"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T13 — Keep keyboard focus after actions and announce state changes
@@ -63,4 +63,4 @@ Review finding F1 ([review-2026-12-05.md](../_review/review-2026-12-05.md)): the
 
 ## Definition of Done
 
-- [ ] Tests in src/ui/FocusTimer.test.tsx pass for focus after every action and for the status region; npm test, npm run lint and npm run build are green.
+- [x] Tests in src/ui/FocusTimer.test.tsx pass for focus after every action and for the status region; npm test, npm run lint and npm run build are green.

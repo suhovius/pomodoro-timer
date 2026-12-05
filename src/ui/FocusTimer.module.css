@@ -5,6 +5,11 @@
   gap: var(--space-gap);
 }
 
+/* Takes no gap while there is nothing to announce, yet stays readable by screen readers. */
+.status:empty {
+  position: absolute;
+}
+
 .label {
   margin: 0;
 }
