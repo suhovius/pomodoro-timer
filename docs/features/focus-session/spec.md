@@ -38,7 +38,7 @@ Traceability:
 - **Sound, system notifications or a countdown in the browser tab's title.** The end is shown on screen only, per the brief's core-only scope ([idea-brief.md](../../idea-brief.md) §5, §7); a user working in another window may miss it, which the brief accepts.
 - **Custom focus length.** Every focus session is 25 minutes; custom durations are out of scope for the first version ([idea-brief.md](../../idea-brief.md) §5).
 - **Live sync between several open tabs or windows.** A session started in one tab appears in another only after that tab is reloaded or reopened; the app is used in one tab at a time.
-- **Guarding against device clock changes.** The remaining time follows the device's clock. Moving the clock forward ends the session sooner. Moving it back usually ends it later, but moving it back far enough that more than 25 minutes appear to be left makes the saved session impossible, and the app starts fresh in its ready state (AC-12). This is an accepted edge case.
+- **Guarding against device clock changes.** The remaining time follows the device's clock. Moving the clock forward ends the session sooner. Moving it back usually ends it later, but moving it back far enough that more than 25 minutes appear to be left makes the saved session impossible, and the app starts fresh in its ready state (AC-12). The dropped session is not overwritten at that moment: if the clock is corrected and the app reopened before another session is saved over it, it is restored, and shows as completed if its end has passed. This is an accepted edge case.
 
 ## 4. User stories
 
