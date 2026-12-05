@@ -1,0 +1,238 @@
+{
+  "slug": "focus-session",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Add the focus session model, start rule and view in domain",
+      "layer": "domain",
+      "deps": [],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-07"
+      ],
+      "dod": "Tests in src/domain/focusSession.test.ts pass for start and view at 0 s, 1 ms before the end, at the end and 1 ms after it.",
+      "files_hint": [
+        "src/domain/focusSession.ts",
+        "src/domain/focusSession.test.ts",
+        "src/domain/.gitkeep"
+      ],
+      "file": "docs/features/focus-session/tasks/domain-session-view.md",
+      "status": "todo"
+    },
+    {
+      "id": "T2",
+      "title": "Add pause, resume, stop and the plausibility check in domain",
+      "layer": "domain",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-12"
+      ],
+      "dod": "Tests in src/domain/focusSession.test.ts pass for pause, resume, stop (including after the end time) and for every isPlausible boundary in Edge cases.",
+      "files_hint": [
+        "src/domain/focusSession.ts",
+        "src/domain/focusSession.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/domain-session-controls.md",
+      "status": "todo"
+    },
+    {
+      "id": "T3",
+      "title": "Raise the saved record to version 2 with a tested conversion from version 1",
+      "layer": "migration",
+      "deps": [
+        "T1"
+      ],
+      "acs": [
+        "AC-12",
+        "AC-13"
+      ],
+      "dod": "Tests in src/infra/localStorageStore.test.ts pass for the 1 → 2 conversion, round-trips of default, running and paused records, every shape fallback and a throwing write; npm run build is green.",
+      "files_hint": [
+        "docs/features/focus-session/migrations/01_upgrade_saved_record.up.ts",
+        "docs/features/focus-session/migrations/01_upgrade_saved_record.down.ts",
+        "src/app/stateStore.ts",
+        "src/infra/"
+      ],
+      "file": "docs/features/focus-session/tasks/saved-record-v2.md",
+      "status": "todo"
+    },
+    {
+      "id": "T4",
+      "title": "Add the Clock interface and the system clock adapter",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-02"
+      ],
+      "dod": "Test in src/infra/systemClock.test.ts shows now() returns the faked system time in milliseconds and follows it when it moves.",
+      "files_hint": [
+        "src/app/clock.ts",
+        "src/infra/systemClock.ts",
+        "src/infra/systemClock.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/clock-adapter.md",
+      "status": "todo"
+    },
+    {
+      "id": "T5",
+      "title": "Add the Ticker interface and the browser ticker adapter",
+      "layer": "infra",
+      "deps": [],
+      "acs": [
+        "AC-02",
+        "AC-10"
+      ],
+      "dod": "Tests in src/infra/browserTicker.test.ts pass for the 250 ms cadence, the tick on becoming visible and a clean unsubscribe.",
+      "files_hint": [
+        "src/app/ticker.ts",
+        "src/infra/browserTicker.ts",
+        "src/infra/browserTicker.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/ticker-adapter.md",
+      "status": "todo"
+    },
+    {
+      "id": "T6",
+      "title": "Create useFocusSession that restores the saved session on open",
+      "layer": "app",
+      "deps": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09",
+        "AC-11",
+        "AC-12",
+        "AC-14"
+      ],
+      "dod": "Tests in src/app/useFocusSession.test.ts pass for restoring running, ended, paused, empty and implausible records, with no save call.",
+      "files_hint": [
+        "src/app/useFocusSession.ts",
+        "src/app/useFocusSession.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/hook-restore-session.md",
+      "status": "todo"
+    },
+    {
+      "id": "T7",
+      "title": "Refresh the view in useFocusSession on every tick and complete on time",
+      "layer": "app",
+      "deps": [
+        "T5",
+        "T6"
+      ],
+      "acs": [
+        "AC-02",
+        "AC-03",
+        "AC-10"
+      ],
+      "dod": "Tests in src/app/useFocusSession.test.ts pass for countdown, completion on a single late tick, unsubscribe on unmount and no save during ticks.",
+      "files_hint": [
+        "src/app/useFocusSession.ts",
+        "src/app/useFocusSession.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/hook-tick-and-complete.md",
+      "status": "todo"
+    },
+    {
+      "id": "T8",
+      "title": "Add start, pause, resume and stop actions that save to useFocusSession",
+      "layer": "app",
+      "deps": [
+        "T7"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-13"
+      ],
+      "dod": "Tests in src/app/useFocusSession.test.ts pass for all four actions, their saved records, the late pause and stop, and a store that keeps nothing.",
+      "files_hint": [
+        "src/app/useFocusSession.ts",
+        "src/app/useFocusSession.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/hook-actions-and-save.md",
+      "status": "todo"
+    },
+    {
+      "id": "T9",
+      "title": "Build the FocusTimer component for every SCR-01 state",
+      "layer": "ui",
+      "deps": [
+        "T8"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-06",
+        "AC-07"
+      ],
+      "dod": "Tests in src/ui/FocusTimer.test.tsx pass for the label, time and exact button list of all four SCR-01 states and for the mm:ss rounding.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.module.css",
+        "src/ui/FocusTimer.test.tsx",
+        "src/ui/tokens.css"
+      ],
+      "file": "docs/features/focus-session/tasks/focus-timer-component.md",
+      "status": "todo"
+    },
+    {
+      "id": "T10",
+      "title": "Wire the store, clock and ticker through main.tsx and App to FocusTimer",
+      "layer": "wiring",
+      "deps": [
+        "T3",
+        "T4",
+        "T5",
+        "T9"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-02"
+      ],
+      "dod": "Tests in src/ui/App.test.tsx pass for boot, immediate running state after Start and refresh on a tick; npm run build, npm test and npm run lint are green.",
+      "files_hint": [
+        "src/main.tsx",
+        "src/ui/App.tsx",
+        "src/ui/App.test.tsx"
+      ],
+      "file": "docs/features/focus-session/tasks/wire-app.md",
+      "status": "todo"
+    },
+    {
+      "id": "T11",
+      "title": "Add app-level tests for reopening, bad saved data and refused writes",
+      "layer": "tests",
+      "deps": [
+        "T10"
+      ],
+      "acs": [
+        "AC-08",
+        "AC-09",
+        "AC-11",
+        "AC-12",
+        "AC-13",
+        "AC-14"
+      ],
+      "dod": "Tests in src/ui/App.reopen.test.tsx pass for every Edge cases row, and npm test shows AC-01 to AC-14 each covered.",
+      "files_hint": [
+        "src/ui/App.reopen.test.tsx"
+      ],
+      "file": "docs/features/focus-session/tasks/reopen-integration-tests.md",
+      "status": "todo"
+    }
+  ]
+}
