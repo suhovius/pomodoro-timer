@@ -77,4 +77,4 @@ Breaks and Today's count do not depend on each other. They sit in separate waves
 
 | Step | Shipped | Link |
 |---|---|---|
-| 2 · Focus session (`focus-session`) | 2026-12-05 | [changelog](features/focus-session/_ship/changelog.md) |
+| 2 · Focus session (`focus-session`) | 2026-12-05 | [changelog](features/focus-session/_ship/changelog.md) · [PR #1](https://github.com/suhovius/pomodoro-timer/pull/1) |
