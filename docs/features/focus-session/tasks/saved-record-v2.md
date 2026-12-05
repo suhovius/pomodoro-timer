@@ -9,8 +9,8 @@ files_hint: ["docs/features/focus-session/migrations/01_upgrade_saved_record.up.
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T3 — Raise the saved record to version 2 with a tested conversion from version 1
