@@ -195,3 +195,98 @@ Traceability:
 ## 8. Open questions
 
 None. The open roadmap decisions do not touch this feature: D2 (which day a session counts toward) blocks Today's count, and D3 (workshop success criteria) blocks nothing ([roadmap.md](../../roadmap.md) `## Open decisions`).
+
+## Test plan
+
+Written before the tests: `implement` writes each test below at the level given.
+
+### Levels
+
+| Level | Meaning in this feature |
+|---|---|
+| unit | A `domain` rule, the `app` hook or one `infra` adapter on its own, with a fake clock, fake ticker and fake storage as needed |
+| component | The `FocusTimer` screen on its own: given a state, what it shows, which actions it offers and what they call |
+| integration | The whole app rendered and driven through its screen, with the real saved-record adapter over an in-memory key-value stand-in for browser storage, and a fake clock and ticker |
+
+Not used: contract (no server or API), e2e and e2e-through-UI (no automated real-browser run; see [Manual checks](#manual-checks)), visual-regression (one plain screen with no approved baseline), load (see [NFR validation](#nfr-validation)).
+
+### AC coverage
+
+File key: D = `src/domain/focusSession.test.ts`, H = `src/app/useFocusSession.test.ts`, S = `src/infra/localStorageStore.test.ts`, T = `src/infra/browserTicker.test.ts`, C = `src/ui/FocusTimer.test.tsx`, A = `src/ui/App.test.tsx`, R = `src/ui/App.reopen.test.tsx`.
+
+| AC | Test name | Level | File | Expected outcome |
+|---|---|---|---|---|
+| AC-01 | start creates a running session ending 25 minutes ahead | unit | D, H | running with the full 25 minutes, saved once |
+| AC-01 | running screen offers only pause and stop | component | C | running label, 25:00, pause and stop, no start |
+| AC-01 | pressing start shows the running session at once | integration | A | 25:00 shown with no time advance |
+| AC-02 | remaining time is derived from the end time | unit | D, H | correct value at any moment, with nothing saved on ticks |
+| AC-02 | ticker fires several times a second | unit | T | ticks at its cadence and stops after unsubscribe |
+| AC-02 | remaining time is shown as minutes and seconds rounded up | component | C | 1 499 001 ms shows 25:00, 1 ms shows 00:01 |
+| AC-02 | screen counts down as time passes | integration | A | after one second and one tick, shows 24:59 |
+| AC-03 | session completes exactly at its end time | unit | D, H | running 1 ms before the end, completed at and after it |
+| AC-03 | completed screen offers a new start | component | C | completion label and start only, no time |
+| AC-03 | completion stays until a new session starts | integration | R | still completed after more ticks; start begins a new running session |
+| AC-04 | pause freezes the remaining time | unit | D, H | paused with the time left, saved |
+| AC-04 | paused session does not count down | integration | R | same time after time passes; resume and stop offered |
+| AC-05 | resume sets a new end time from the frozen value | unit | D, H | running, ending that much after now, saved |
+| AC-05 | resumed session completes its frozen time later | integration | R | counts down from the paused value, then completes |
+| AC-06 | stop discards a running or paused session | unit | D, H | no session, saved, never completed |
+| AC-06 | stop returns to ready without confirmation | integration | R | ready at once from running and from paused; still ready after reopening past the old end |
+| AC-07 | start is ignored while a session is running or paused | unit | D, H | session unchanged, nothing saved |
+| AC-07 | running and paused screens offer no second start | component | C | no start action in either state |
+| AC-08 | reopening before the end keeps the session running | integration | R | remaining time reduced by the time closed |
+| AC-09 | reopening after the end shows the completion | integration | R | completed, and still completed on a further reopen |
+| AC-10 | ticker fires when the page becomes visible | unit | T | one immediate tick on becoming visible |
+| AC-10 | a single late tick completes the session | integration | R | completion shown after that one tick |
+| AC-11 | reopening a paused session keeps it paused | integration | R | paused with the same remaining time |
+| AC-12 | impossible sessions are rejected | unit | D, H | more than 25 minutes left is dropped on load, with nothing saved |
+| AC-12 | unreadable or wrongly shaped records fall back to defaults | unit | S | default record, no failure |
+| AC-12 | damaged saved data opens the ready state | integration | R | start offered, no broken timer |
+| AC-13 | a refused write does not throw | unit | S, H | write ignored, session continues in memory |
+| AC-13 | all actions work when every write is refused | integration | R | start, pause, resume, stop and completion behave normally; no warning |
+| AC-14 | a second browser sees no session | integration | R | app over separate empty storage is ready; the first session is unaffected |
+
+### Edge cases / error paths
+
+| Case | AC | Level | File | Expected outcome |
+|---|---|---|---|---|
+| nothing saved yet | AC-12 | integration | R | ready state |
+| saved text is not readable as data, not an object, or of an unknown version | AC-12 | unit | S | default record |
+| current-version record with a missing session, unknown status, or missing or non-finite time | AC-12 | unit | S | default record |
+| running session ending exactly 25 minutes ahead, and just beyond | AC-12 | unit | D | first accepted, second rejected |
+| paused session with zero, negative or more than 25 minutes left | AC-12 | unit | D | rejected |
+| browser storage cannot be accessed at all | AC-12 | unit | S | default record, app can still open |
+| version 1 record | AC-12 | unit | S | converted to the current version with no session |
+| default, running and paused records saved and loaded again | AC-08, AC-11 | unit | S | unchanged |
+| pause or stop after the end but before the next tick | AC-03, AC-06 | unit | D, H | completed, nothing saved |
+| resume of a session that is not paused | AC-05 | unit | D | session unchanged |
+| start from a completed session | AC-03 | unit | D, H | new running session, saved |
+| screen is closed while a session runs | AC-02 | unit | H | ticker subscription is released |
+
+### Test data and cleanup
+
+- **Seed:** each test builds its own saved record inline, in the shapes of [data-model.md](data-model.md); there are no shared fixtures.
+- **Dependency:** the only owned store is browser storage. Integration tests use the real adapter over a new in-memory key-value stand-in; refused writes come from a stand-in whose write fails.
+- **Cleanup:** per test. New storage, clock and ticker each time, and the rendered app is removed afterwards.
+
+### NFR validation
+
+No load run applies: one user, one session, no server. Each numeric §6 target is checked as one scenario.
+
+| Target (§6) | Scenario (rate, duration) | Metric and threshold | Verified by |
+|---|---|---|---|
+| Remaining-time accuracy while visible | one session over its full 25 minutes | shown value within ≤ 1 s of true remaining time | unit (D, H) at boundary times; manual stopwatch run |
+| Screen refresh | one session, ticker at one tick per 250 ms | ≥ 1 screen update per second | unit (T) for the cadence; integration (A) for the update on a tick |
+| Catch-up after returning or reopening | one return or reopening after the clock moved past or short of the end | correct time or completion shown ≤ 1 s after visible | integration (R) on one tick or on open; manual background-tab check |
+| Pause accuracy | one pause and resume per session | completes the frozen time after resuming, ± 1 s | unit (D) |
+| Response to actions | one start, pause, resume or stop | new state shown ≤ 100 ms after the action | integration (A, R) with no time advance; manual performance-panel check |
+| Restore after reopening | one reopening each while running and while paused | 100 % restored where saving is allowed | unit (S, H); integration (R) |
+
+### Manual checks
+
+Run by hand at `ship`: a full 25-minute session against a stopwatch; catch-up in a background tab; action response in the browser's performance panel; reopening while running, while paused and after the end (§7).
+
+### CI placement
+
+- **Every PR:** all unit, component and integration tests; they run without real waiting.
+- **Before release:** the manual checks above.
