@@ -9,8 +9,8 @@ files_hint: ["src/app/ticker.ts", "src/infra/browserTicker.ts", "src/infra/brows
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T5 — Add the Ticker interface and the browser ticker adapter

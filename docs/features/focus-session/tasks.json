@@ -95,7 +95,7 @@
         "src/infra/browserTicker.test.ts"
       ],
       "file": "docs/features/focus-session/tasks/ticker-adapter.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T6",
