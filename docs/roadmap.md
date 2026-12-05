@@ -20,7 +20,7 @@ A user can run focus sessions with their following breaks in the browser and see
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
 | 1 | **Project skeleton** (`_scaffold`): the app builds, boots and runs its tests, with the storage baseline and CI workflow in place | [architecture-map.md](architecture-map.md) `## Stack` | S | idea |
-| 2 | **Focus session** (`focus-session`): the user starts a 25-minute focus interval, watches the remaining time and sees on screen when it ends | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | idea |
+| 2 | **Focus session** (`focus-session`): the user starts a 25-minute focus interval, watches the remaining time and sees on screen when it ends | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | spec'd → [features/focus-session/](features/focus-session/spec.md) |
 | 3 | **Breaks** (`breaks`): a 5-minute short break follows a focus session, and a 15-minute long break follows every 4th one | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | idea |
 | 4 | **Today's count** (`todays-count`): the user sees how many focus sessions they completed today, including after reopening the app | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | idea |
 
@@ -41,7 +41,6 @@ A user can run focus sessions with their following breaks in the browser and see
 
 | # | Question | Type | Owner | Blocks |
 |---|---|:---:|:---:|:---:|
-| D1 | Record in the spec that a running interval keeps running while the app is closed or the device sleeps, and that a focus session whose end passed meanwhile counts as completed | task | agent | 2 |
 | D2 | Which day does a focus session count toward when it runs across midnight, or ends while the app is closed and is first seen on a later day? | grilling | human | 4 |
 | D3 | Does the workshop exercise have its own success criteria beyond the app behavior? | grilling | human | — |
 
@@ -51,7 +50,7 @@ A user can run focus sessions with their following breaks in the browser and see
 - Source split into domain, app, infra and ui layers → [ADR-0002](adr/0002-layered-source-layout.md)
 - State is saved in `localStorage` with a schema version → [ADR-0003](adr/0003-persist-state-in-localstorage.md)
 - Interval lengths are fixed, and only completed focus sessions are counted → [idea-brief.md](idea-brief.md) §7
-- A running interval keeps running while the app is closed or the device sleeps; a focus session whose end passed counts as completed (owner, roadmap review; builds on the timekeeping rule) → [architecture-map.md](architecture-map.md) `## Conventions`
+- A running interval keeps running while the app is closed or the device sleeps; a focus session whose end passed counts as completed (owner, roadmap review; builds on the timekeeping rule; D1, recorded in the spec) → [architecture-map.md](architecture-map.md) `## Conventions`, [focus-session spec](features/focus-session/spec.md) AC-09
 - Breaks are built before Today's count (owner, roadmap review) → [Execution path](#execution-path)
 
 ## Dependency graph
@@ -68,9 +67,9 @@ flowchart LR
 | Wave | Steps | Zone per step (why parallel-safe) | Unlocks |
 |:---:|---|---|---|
 | 1 | 1 | 1: repository root, `src/` (new) | 2 |
-| 2 | 2 | 2: `src/domain/` (new), `src/app/` (new), `src/ui/` (new) | 3, 4 |
+| 2 | 2 | 2: `src/domain/` (new), `src/app/` (new), `src/infra/` (new), `src/ui/` (new) | 3, 4 |
 | 3 | 3 | 3: `src/domain/` (new), `src/app/` (new), `src/ui/` (new) | — |
-| 4 | 4 | 4: `src/domain/` (new), `src/app/` (new), `src/infra/` (new), `src/ui/` (new) | — |
+| 4 | 4 | 4: `src/domain/`, `src/app/`, `src/infra/`, `src/ui/` | — |
 
 Breaks and Today's count do not depend on each other. They sit in separate waves because both change the same zones.
 
