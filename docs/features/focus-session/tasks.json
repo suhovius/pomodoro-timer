@@ -240,6 +240,47 @@
       ],
       "file": "docs/features/focus-session/tasks/reopen-integration-tests.md",
       "status": "done"
+    },
+    {
+      "id": "T12",
+      "title": "Reject a session made impossible by the clock while the app is open",
+      "layer": "app",
+      "deps": [
+        "T11"
+      ],
+      "acs": [
+        "AC-12"
+      ],
+      "dod": "Tests in src/app/useFocusSession.test.ts pass for the clock moved back before a tick and before each action; npm test, npm run lint and npm run build are green.",
+      "files_hint": [
+        "src/app/useFocusSession.ts",
+        "src/app/useFocusSession.test.ts"
+      ],
+      "file": "docs/features/focus-session/tasks/clock-moved-back.md",
+      "status": "done"
+    },
+    {
+      "id": "T13",
+      "title": "Keep keyboard focus after actions and announce state changes",
+      "layer": "ui",
+      "deps": [
+        "T12"
+      ],
+      "acs": [
+        "AC-01",
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06"
+      ],
+      "dod": "Tests in src/ui/FocusTimer.test.tsx pass for focus after every action and for the status region; npm test, npm run lint and npm run build are green.",
+      "files_hint": [
+        "src/ui/FocusTimer.tsx",
+        "src/ui/FocusTimer.module.css",
+        "src/ui/FocusTimer.test.tsx"
+      ],
+      "file": "docs/features/focus-session/tasks/keyboard-focus-and-status.md",
+      "status": "todo"
     }
   ]
 }

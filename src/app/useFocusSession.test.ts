@@ -146,6 +146,71 @@ describe('ticking', () => {
   })
 })
 
+describe('the clock moved back while the app is open', () => {
+  const HOUR = 3_600_000
+  const running: FocusSession = { status: 'running', endsAt: NOW + FOCUS_DURATION_MS }
+
+  test('AC-12 a tick drops a session with more than 25 minutes left, saving nothing', () => {
+    const { result, store, advance, tick } = setup(running)
+
+    advance(-HOUR)
+    tick()
+
+    expect(result.current.view).toEqual({ state: 'ready' })
+    expect(store.save).not.toHaveBeenCalled()
+  })
+
+  test('AC-12 a session with exactly 25 minutes left is kept', () => {
+    const { result, advance, tick } = setup(running)
+    advance(60_000)
+    tick()
+
+    advance(-60_000)
+    tick()
+
+    expect(result.current.view).toEqual({ state: 'running', remainingMs: FOCUS_DURATION_MS })
+  })
+
+  test.each(['pause', 'stop'] as const)(
+    'AC-12 %s before the next tick shows ready and saves that there is no session',
+    (action) => {
+      const { result, store, advance } = setup(running)
+      advance(-HOUR)
+
+      act(() => result.current[action]())
+
+      expect(result.current.view).toEqual({ state: 'ready' })
+      expect(store.save.mock.calls).toEqual([[{ version: STATE_VERSION, session: null }]])
+    },
+  )
+
+  test('AC-12 start before the next tick replaces the impossible session', () => {
+    const { result, store, advance } = setup(running)
+    advance(-HOUR)
+
+    act(() => result.current.start())
+
+    expect(result.current.view).toEqual({ state: 'running', remainingMs: FOCUS_DURATION_MS })
+    expect(store.save.mock.calls).toEqual([
+      [
+        {
+          version: STATE_VERSION,
+          session: { status: 'running', endsAt: NOW - HOUR + FOCUS_DURATION_MS },
+        },
+      ],
+    ])
+  })
+
+  test('a paused session is not affected', () => {
+    const { result, advance, tick } = setup({ status: 'paused', remainingMs: 754_000 })
+
+    advance(-HOUR)
+    tick()
+
+    expect(result.current.view).toEqual({ state: 'paused', remainingMs: 754_000 })
+  })
+})
+
 describe('actions', () => {
   const END = NOW + FOCUS_DURATION_MS
   const running: FocusSession = { status: 'running', endsAt: END }

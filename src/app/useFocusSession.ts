@@ -29,9 +29,8 @@ export interface FocusSessionControls {
 
 type Rule = (session: FocusSession | null, now: number) => FocusSession | null
 
-function restore(store: StateStore, clock: Clock): Snapshot {
-  const { session } = store.load()
-  const now = clock.now()
+/** A session that is impossible at this time counts as no session. */
+function snapshot(session: FocusSession | null, now: number): Snapshot {
   return { session: isPlausible(session, now) ? session : null, now }
 }
 
@@ -40,18 +39,19 @@ export function useFocusSession(
   clock: Clock,
   ticker: Ticker,
 ): FocusSessionControls {
-  const [{ session, now }, setSnapshot] = useState(() => restore(store, clock))
+  const [{ session, now }, setSnapshot] = useState(() => snapshot(store.load().session, clock.now()))
 
-  // A tick only re-reads the clock; it never changes or saves the session.
+  // A tick re-reads the clock and never saves; it only drops a session the clock made impossible.
   useEffect(
-    () => ticker.subscribe(() => setSnapshot((current) => ({ ...current, now: clock.now() }))),
+    () =>
+      ticker.subscribe(() => setSnapshot((current) => snapshot(current.session, clock.now()))),
     [clock, ticker],
   )
 
   /** Shows the new state first, then saves it, and only if the rule changed the session. */
   function apply(rule: Rule) {
     const at = clock.now()
-    const next = rule(session, at)
+    const next = rule(snapshot(session, at).session, at)
     setSnapshot({ session: next, now: at })
     if (next !== session) store.save({ version: STATE_VERSION, session: next })
   }
