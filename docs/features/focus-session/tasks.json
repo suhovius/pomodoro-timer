@@ -39,7 +39,7 @@
         "src/domain/focusSession.test.ts"
       ],
       "file": "docs/features/focus-session/tasks/domain-session-controls.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T3",

@@ -27,3 +27,26 @@ export function view(session: FocusSession | null, now: number): FocusView {
   if (hasEnded(session, now)) return { state: 'completed' }
   return { state: 'running', remainingMs: session.endsAt - now }
 }
+
+export function pause(session: FocusSession | null, now: number): FocusSession | null {
+  if (session?.status !== 'running' || hasEnded(session, now)) return session
+  return { status: 'paused', remainingMs: session.endsAt - now }
+}
+
+export function resume(session: FocusSession | null, now: number): FocusSession | null {
+  if (session?.status !== 'paused') return session
+  return { status: 'running', endsAt: now + session.remainingMs }
+}
+
+/** A completed session is not stopped: it stays completed. */
+export function stop(session: FocusSession | null, now: number): FocusSession | null {
+  if (session && hasEnded(session, now)) return session
+  return null
+}
+
+/** Rejects saved sessions that could not have been produced by the rules above. */
+export function isPlausible(session: FocusSession | null, now: number): boolean {
+  if (!session) return true
+  if (session.status === 'running') return session.endsAt - now <= FOCUS_DURATION_MS
+  return session.remainingMs > 0 && session.remainingMs <= FOCUS_DURATION_MS
+}

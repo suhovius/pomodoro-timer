@@ -9,7 +9,7 @@
 | # | Task | Layer | Owner | Estimate | Blocked by | Status | Step |
 |---|---|---|---|---|---|---|---|
 | T1 | [Add the focus session model, start rule and view in domain](domain-session-view.md) | domain | Suhovius | S | — | done | COMMIT |
-| T2 | [Add pause, resume, stop and the plausibility check in domain](domain-session-controls.md) | domain | Suhovius | S | T1 | todo | — |
+| T2 | [Add pause, resume, stop and the plausibility check in domain](domain-session-controls.md) | domain | Suhovius | S | T1 | done | COMMIT |
 | T3 | [Raise the saved record to version 2 with a tested conversion from version 1](saved-record-v2.md) | migration | Suhovius | S | T1 | todo | — |
 | T4 | [Add the Clock interface and the system clock adapter](clock-adapter.md) | infra | Suhovius | S | — | todo | — |
 | T5 | [Add the Ticker interface and the browser ticker adapter](ticker-adapter.md) | infra | Suhovius | S | — | todo | — |

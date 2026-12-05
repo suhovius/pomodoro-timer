@@ -1,5 +1,14 @@
 import { describe, expect, test } from 'vitest'
-import { FOCUS_DURATION_MS, start, view, type FocusSession } from './focusSession'
+import {
+  FOCUS_DURATION_MS,
+  isPlausible,
+  pause,
+  resume,
+  start,
+  stop,
+  view,
+  type FocusSession,
+} from './focusSession'
 
 const NOW = 1_796_463_600_000
 const END = NOW + FOCUS_DURATION_MS
@@ -44,5 +53,74 @@ describe('view', () => {
   test('a paused session keeps its remaining time whatever the time is', () => {
     expect(view(paused, NOW)).toEqual({ state: 'paused', remainingMs: 754_000 })
     expect(view(paused, NOW + 10_000_000)).toEqual({ state: 'paused', remainingMs: 754_000 })
+  })
+})
+
+describe('pause', () => {
+  test('AC-04 pause freezes the remaining time', () => {
+    expect(pause(running, NOW + 60_000)).toEqual({ status: 'paused', remainingMs: 1_440_000 })
+    expect(pause(running, END - 1)).toEqual({ status: 'paused', remainingMs: 1 })
+  })
+
+  test.each([END, END + 1])('AC-03 pause at %i, after the end, leaves it completed', (now) => {
+    expect(pause(running, now)).toBe(running)
+    expect(view(pause(running, now), now)).toEqual({ state: 'completed' })
+  })
+
+  test('pause does nothing without a running session', () => {
+    expect(pause(null, NOW)).toBeNull()
+    expect(pause(paused, NOW)).toBe(paused)
+  })
+})
+
+describe('resume', () => {
+  test('AC-05 resume sets a new end time from the frozen value', () => {
+    const later = NOW + 3_600_000
+    const resumed = resume(paused, later)
+
+    expect(resumed).toEqual({ status: 'running', endsAt: later + 754_000 })
+    expect(view(resumed, later + 753_999)).toEqual({ state: 'running', remainingMs: 1 })
+    expect(view(resumed, later + 754_000)).toEqual({ state: 'completed' })
+  })
+
+  test('AC-05 resume of a session that is not paused leaves it unchanged', () => {
+    expect(resume(null, NOW)).toBeNull()
+    expect(resume(running, NOW)).toBe(running)
+    expect(resume(running, END + 1)).toBe(running)
+  })
+})
+
+describe('stop', () => {
+  test('AC-06 stop discards a running or paused session', () => {
+    expect(stop(running, NOW)).toBeNull()
+    expect(stop(running, END - 1)).toBeNull()
+    expect(stop(paused, NOW)).toBeNull()
+    expect(stop(null, NOW)).toBeNull()
+  })
+
+  test.each([END, END + 1])('AC-06 stop at %i, after the end, leaves it completed', (now) => {
+    expect(stop(running, now)).toBe(running)
+    expect(view(stop(running, now), now)).toEqual({ state: 'completed' })
+  })
+})
+
+describe('isPlausible', () => {
+  test.each<[string, FocusSession | null]>([
+    ['no session', null],
+    ['running, ending exactly 25 minutes ahead', { status: 'running', endsAt: END }],
+    ['running, ended long ago', { status: 'running', endsAt: 0 }],
+    ['paused with 1 ms left', { status: 'paused', remainingMs: 1 }],
+    ['paused with 25 minutes left', { status: 'paused', remainingMs: FOCUS_DURATION_MS }],
+  ])('AC-12 accepts %s', (_, session) => {
+    expect(isPlausible(session, NOW)).toBe(true)
+  })
+
+  test.each<[string, FocusSession]>([
+    ['running, ending more than 25 minutes ahead', { status: 'running', endsAt: END + 1 }],
+    ['paused with nothing left', { status: 'paused', remainingMs: 0 }],
+    ['paused with negative time left', { status: 'paused', remainingMs: -1 }],
+    ['paused with more than 25 minutes left', { status: 'paused', remainingMs: 1_500_001 }],
+  ])('AC-12 rejects %s', (_, session) => {
+    expect(isPlausible(session, NOW)).toBe(false)
   })
 })
