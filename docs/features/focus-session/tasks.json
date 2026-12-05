@@ -232,7 +232,7 @@
         "src/ui/App.reopen.test.tsx"
       ],
       "file": "docs/features/focus-session/tasks/reopen-integration-tests.md",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

@@ -9,8 +9,8 @@ files_hint: ["src/ui/App.reopen.test.tsx"]
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T11 — Add app-level tests for reopening, bad saved data and refused writes

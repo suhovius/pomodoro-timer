@@ -18,6 +18,6 @@
 | T8 | [Add start, pause, resume and stop actions that save to useFocusSession](hook-actions-and-save.md) | app | Suhovius | M | T7 | done | COMMIT |
 | T9 | [Build the FocusTimer component for every SCR-01 state](focus-timer-component.md) | ui | Suhovius | M | T8 | done | COMMIT |
 | T10 | [Wire the store, clock and ticker through main.tsx and App to FocusTimer](wire-app.md) | wiring | Suhovius | S | T3, T4, T5, T9 | done | COMMIT |
-| T11 | [Add app-level tests for reopening, bad saved data and refused writes](reopen-integration-tests.md) | tests | Suhovius | S | T10 | todo | — |
+| T11 | [Add app-level tests for reopening, bad saved data and refused writes](reopen-integration-tests.md) | tests | Suhovius | S | T10 | done | COMMIT |
 
 **Total:** 11 tasks, ~5 person-days.
