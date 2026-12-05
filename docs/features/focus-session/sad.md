@@ -211,6 +211,143 @@ sequenceDiagram
 
 Pause, resume and stop follow flow 1's action path: the hook applies the rule (`pause` stores the remaining time, `resume` stores `now + remaining` as the end time, `stop` clears the session) and saves once. The `sequences` stage maps every spec §5 AC onto these flows or new ones.
 
+### Start a focus session
+
+US-01. AC-01, AC-07, AC-13.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor user as user
+    participant ui as ui
+    participant service as service
+    participant store as data-store
+
+    Note over user,store: Precondition: the app is open
+    alt a focus session is running or paused
+        ui-->>user: offers only the actions for the current session, none to start another
+    else ready state or completed focus session
+        ui-->>user: offers to start a focus session
+        user->>ui: starts a focus session
+        ui->>service: requests start
+        service->>service: reads the current time and sets the end time 25 minutes ahead
+        service-->>ui: running focus session with 25 minutes remaining
+        ui-->>user: shows 25:00 and offers to pause or stop
+        service->>store: saves the running session
+        Note over service,store: persists saved record (session running until its end time)
+        alt the write is accepted
+            store-->>service: confirms
+        else the browser refuses the write
+            store-->>service: refuses
+            service->>service: keeps the session in memory and shows no warning
+        end
+    end
+    Note over user,store: Postcondition: exactly one focus session exists, and it is restorable only if the write was accepted
+```
+
+### Pause and resume a focus session
+
+US-04. AC-04, AC-05, AC-13.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor user as user
+    participant ui as ui
+    participant service as service
+    participant store as data-store
+
+    Note over user,store: Precondition: a focus session is running
+    user->>ui: pauses the focus session
+    ui->>service: requests pause
+    service->>service: reads the current time and checks the end time
+    alt the end time is still ahead
+        service->>service: freezes the remaining time
+        service-->>ui: paused focus session
+        ui-->>user: shows the unchanging remaining time and offers to resume or stop
+        service->>store: saves the paused session
+        Note over service,store: persists saved record (session paused with its remaining time)
+        opt the browser refuses the write
+            store-->>service: refuses
+            service->>service: keeps the paused session in memory and shows no warning
+        end
+        user->>ui: resumes the focus session
+        ui->>service: requests resume
+        service->>service: reads the current time and adds the frozen remaining time to get a new end time
+        service-->>ui: running focus session
+        ui-->>user: counts down from the paused value and offers to pause or stop
+        service->>store: saves the running session
+        Note over service,store: persists saved record (session running until its new end time)
+        opt the browser refuses the write
+            store-->>service: refuses
+            service->>service: keeps the running session in memory and shows no warning
+        end
+    else the end time has already passed
+        service-->>ui: completed focus session
+        ui-->>user: shows the completion and offers to start a new focus session
+    end
+    Note over user,store: Postcondition: a resumed session completes its frozen remaining time after resuming
+```
+
+### Stop a focus session early
+
+US-05. AC-06, AC-13.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor user as user
+    participant ui as ui
+    participant service as service
+    participant store as data-store
+
+    Note over user,store: Precondition: a focus session is running or paused
+    user->>ui: stops the focus session
+    ui->>service: requests stop
+    service->>service: reads the current time and checks the session
+    alt paused, or running with the end time still ahead
+        service->>service: discards the session without marking it completed
+        service-->>ui: ready state
+        ui-->>user: shows the offer to start, with no confirmation question and no completion
+        service->>store: saves that there is no session
+        Note over service,store: persists saved record (no session)
+        opt the browser refuses the write
+            store-->>service: refuses
+            service->>service: stays in the ready state and shows no warning
+        end
+    else running with the end time already passed
+        service-->>ui: completed focus session
+        ui-->>user: shows the completion and offers to start a new focus session
+    end
+    Note over user,store: Postcondition: a stopped focus session is never a completed focus session
+```
+
+### Runtime coverage
+
+| Spec item | Shown in |
+|---|---|
+| US-01 | Start a focus session; critical flow 1 |
+| US-02, US-03 | Critical flow 1 |
+| US-04 | Pause and resume a focus session |
+| US-05 | Stop a focus session early |
+| US-06 | Critical flow 2 |
+| AC-01, AC-07 | Start a focus session |
+| AC-02, AC-03 | Critical flow 1, tick loop |
+| AC-04, AC-05 | Pause and resume a focus session |
+| AC-06 | Stop a focus session early |
+| AC-08, AC-09, AC-11 | Critical flow 2, running, ended and paused branches |
+| AC-10 | Critical flow 1, tick when the page becomes visible |
+| AC-12 | Critical flow 2, defaults and implausible branches |
+| AC-13 | Refused-write branches in start, pause and resume, and stop |
+| AC-14 | Critical flow 2: another browser has no saved record, so it gets defaults and the ready state |
+
+**Flags.**
+
+- All flows are synchronous. The tick in critical flow 1 is a local screen refresh that never writes, so it needs no idempotency key, retry or dead-letter handling.
+- The three flows above use generic participants (`service` stands for the `app` hook together with the `domain` rules, `data-store` for the saved record behind its `infra` adapter). Critical flows 1 and 2 keep the concrete names they were drawn with.
+- Pause or stop arriving after the end time, but before the next tick, yields a completed focus session. This follows [ADR-0002](adr/0002-derive-completion-from-end-time.md) and no acceptance criterion states it, so it needs a `domain` test.
+- Data model: every write replaces the one saved record. No lookup or index is implied.
+
 ## 7. Deployment view
 
 <!-- N/A: reuses the existing deployment unit, no infra change; ships in the same static bundle, checked by the existing CI -->
