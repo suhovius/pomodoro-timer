@@ -1,0 +1,32 @@
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-gap);
+}
+
+/* Takes no gap while there is nothing to announce, yet stays readable by screen readers. */
+.status:empty {
+  position: absolute;
+}
+
+.label {
+  margin: 0;
+}
+
+.time {
+  margin: 0;
+  font-size: var(--font-size-time);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-gap);
+}
+
+.action {
+  padding: var(--space-control);
+  font: inherit;
+  cursor: pointer;
+}

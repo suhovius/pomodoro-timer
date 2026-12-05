@@ -31,7 +31,7 @@ Covers US-01 to US-06. The existing app shell with its "Pomodoro timer" heading 
 | running | Session running, end time ahead: after start (AC-01), after resume (AC-05), restored on reopening (AC-08) | FocusTimer | wireframe B |
 | paused | After pause (AC-04), restored on reopening (AC-11) | FocusTimer | wireframe C |
 | success (completed) | End time reached while visible (AC-03), on returning to a background tab (AC-10) or on reopening (AC-09); also when pause or stop arrives after the end time but before the next tick (SAD §6) | FocusTimer | wireframe D |
-| error (unusable saved data) | Saved record missing, unreadable, damaged or implausible (AC-12, SAD §6 flow 2). Looks exactly like default, with no error message | FocusTimer | wireframe A |
+| error (unusable saved data) | Saved record missing, unreadable, damaged or implausible (AC-12, SAD §6 flow 2), or a running session made implausible while the app is open by moving the clock back (SAD §6 flow 1). Looks exactly like default, with no error message | FocusTimer | wireframe A |
 | error (save refused) | The browser refuses a write on start, pause, resume or stop (AC-13, SAD §6). The screen shows the state the action leads to, with no warning | FocusTimer | wireframe of that state |
 | empty | N/A: "no session" is the default (ready) state; the screen has no list or collection | — | — |
 | loading | N/A: the saved record is read synchronously from browser storage, with no network request | — | — |
@@ -55,6 +55,8 @@ Covers US-01 to US-06. The existing app shell with its "Pomodoro timer" heading 
 - Stop asks for no confirmation and leads to default (ready), never to completed (AC-06).
 - The completion stays on screen until a new focus session is started (AC-03, AC-09).
 - A browser that did not start the session shows default (ready) and cannot control it (AC-14).
+- Keyboard focus is not lost when the state changes. After an action, focus is on the first action button of the new state, which is the same element in every state. If Stop is removed while it has focus (completion or a dropped session), focus moves to that first button. Focus outside the timer is left alone, and opening the screen takes no focus.
+- The state label sits in a `role="status"` region that is always present, so each change is announced. The remaining time is outside it.
 - Actions are native buttons. Styles live in `FocusTimer.module.css` and take shared values from `src/ui/tokens.css`.
 
 #### Wireframes

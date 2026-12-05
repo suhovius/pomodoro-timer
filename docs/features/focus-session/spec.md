@@ -38,7 +38,7 @@ Traceability:
 - **Sound, system notifications or a countdown in the browser tab's title.** The end is shown on screen only, per the brief's core-only scope ([idea-brief.md](../../idea-brief.md) §5, §7); a user working in another window may miss it, which the brief accepts.
 - **Custom focus length.** Every focus session is 25 minutes; custom durations are out of scope for the first version ([idea-brief.md](../../idea-brief.md) §5).
 - **Live sync between several open tabs or windows.** A session started in one tab appears in another only after that tab is reloaded or reopened; the app is used in one tab at a time.
-- **Guarding against device clock changes.** The remaining time follows the device's clock. Moving the clock forward ends the session sooner. Moving it back usually ends it later, but moving it back far enough that more than 25 minutes appear to be left makes the saved session impossible, and the app starts fresh in its ready state (AC-12). This is an accepted edge case.
+- **Guarding against device clock changes.** The remaining time follows the device's clock. Moving the clock forward ends the session sooner. Moving it back usually ends it later, but moving it back far enough that more than 25 minutes appear to be left makes the saved session impossible, and the app starts fresh in its ready state (AC-12). The dropped session is not overwritten at that moment: if the clock is corrected and the app reopened before another session is saved over it, it is restored, and shows as completed if its end has passed. This is an accepted edge case.
 
 ## 4. User stories
 
@@ -242,6 +242,10 @@ File key: D = `src/domain/focusSession.test.ts`, H = `src/app/useFocusSession.te
 | AC-12 | impossible sessions are rejected | unit | D, H | more than 25 minutes left is dropped on load, with nothing saved |
 | AC-12 | unreadable or wrongly shaped records fall back to defaults | unit | S | default record, no failure |
 | AC-12 | damaged saved data opens the ready state | integration | R | start offered, no broken timer |
+| AC-12 | a clock moved back drops the session on a tick or before an action | unit | H | ready on a tick with nothing saved; pause and stop save no session; start begins a new one |
+| AC-01, AC-04, AC-05, AC-06 | focus stays on the first action of the new state | component | C | focus on that button after each action |
+| AC-03, AC-12 | focus moves from a removed Stop | component | C | on completion or a dropped session, focus on start; focus outside the timer unchanged; none taken on open |
+| AC-03 | state changes are announced | component | C | the label changes inside one status region that leaves out the time |
 | AC-13 | a refused write does not throw | unit | S, H | write ignored, session continues in memory |
 | AC-13 | all actions work when every write is refused | integration | R | start, pause, resume, stop and completion behave normally; no warning |
 | AC-14 | a second browser sees no session | integration | R | app over separate empty storage is ready; the first session is unaffected |
@@ -255,6 +259,8 @@ File key: D = `src/domain/focusSession.test.ts`, H = `src/app/useFocusSession.te
 | current-version record with a missing session, unknown status, or missing or non-finite time | AC-12 | unit | S | default record |
 | running session ending exactly 25 minutes ahead, and just beyond | AC-12 | unit | D | first accepted, second rejected |
 | paused session with zero, negative or more than 25 minutes left | AC-12 | unit | D | rejected |
+| clock moved back leaving exactly 25 minutes | AC-12 | unit | H | session kept |
+| clock moved back while paused | AC-12 | unit | H | paused session unaffected |
 | browser storage cannot be accessed at all | AC-12 | unit | S | default record, app can still open |
 | version 1 record | AC-12 | unit | S | converted to the current version with no session |
 | default, running and paused records saved and loaded again | AC-08, AC-11 | unit | S | unchanged |

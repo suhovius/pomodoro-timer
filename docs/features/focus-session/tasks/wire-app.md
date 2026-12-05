@@ -9,8 +9,8 @@ files_hint: ["src/main.tsx", "src/ui/App.tsx", "src/ui/App.test.tsx"]
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T10 — Wire the store, clock and ticker through main.tsx and App to FocusTimer

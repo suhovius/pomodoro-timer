@@ -9,8 +9,8 @@ files_hint: ["src/domain/focusSession.ts", "src/domain/focusSession.test.ts"]
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T2 — Add pause, resume, stop and the plausibility check in domain

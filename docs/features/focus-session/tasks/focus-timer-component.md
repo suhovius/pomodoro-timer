@@ -4,13 +4,13 @@ title: "Build the FocusTimer component for every SCR-01 state"
 layer: "ui"
 deps: ["T8"]
 blocks: ["T10"]
-acs: ["AC-01", "AC-02", "AC-03", "AC-06", "AC-07"]
+acs: ["AC-01", "AC-02", "AC-03", "AC-04", "AC-05", "AC-06", "AC-07"]
 files_hint: ["src/ui/FocusTimer.tsx", "src/ui/FocusTimer.module.css", "src/ui/FocusTimer.test.tsx", "src/ui/tokens.css"]
 owner: "Suhovius"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Build the FocusTimer component for every SCR-01 state
@@ -95,6 +95,22 @@ Internal — no API surface.
 > **Then** the app shows on screen that the focus session is completed, and offers to start a new focus session; the completion stays on screen until a new focus session is started
 >
 > — `spec.md §5, AC-03, verbatim` · full text: [spec.md](../spec.md)
+
+### AC-04 — happy
+
+> **Given** a Pomodoro user has a running focus session
+> **When** the Pomodoro user pauses it
+> **Then** the app shows the focus session as paused, the remaining time stops changing, and the app offers to resume or stop it
+>
+> — `spec.md §5, AC-04, verbatim` · full text: [spec.md](../spec.md)
+
+### AC-05 — happy
+
+> **Given** a Pomodoro user has a paused focus session with some remaining time
+> **When** the Pomodoro user resumes it
+> **Then** the remaining time counts down again from the value it had when paused, and the focus session completes that much time after resuming
+>
+> — `spec.md §5, AC-05, verbatim` · full text: [spec.md](../spec.md)
 
 ### AC-06 — happy
 

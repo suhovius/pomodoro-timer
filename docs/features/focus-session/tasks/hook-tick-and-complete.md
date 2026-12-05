@@ -9,8 +9,8 @@ files_hint: ["src/app/useFocusSession.ts", "src/app/useFocusSession.test.ts"]
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T7 — Refresh the view in useFocusSession on every tick and complete on time
