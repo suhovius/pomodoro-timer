@@ -11,7 +11,7 @@
 | T1 | [Add the focus session model, start rule and view in domain](domain-session-view.md) | domain | Suhovius | S | — | done | COMMIT |
 | T2 | [Add pause, resume, stop and the plausibility check in domain](domain-session-controls.md) | domain | Suhovius | S | T1 | done | COMMIT |
 | T3 | [Raise the saved record to version 2 with a tested conversion from version 1](saved-record-v2.md) | migration | Suhovius | S | T1 | done | COMMIT |
-| T4 | [Add the Clock interface and the system clock adapter](clock-adapter.md) | infra | Suhovius | S | — | todo | — |
+| T4 | [Add the Clock interface and the system clock adapter](clock-adapter.md) | infra | Suhovius | S | — | done | COMMIT |
 | T5 | [Add the Ticker interface and the browser ticker adapter](ticker-adapter.md) | infra | Suhovius | S | — | todo | — |
 | T6 | [Create useFocusSession that restores the saved session on open](hook-restore-session.md) | app | Suhovius | M | T2, T3, T4 | todo | — |
 | T7 | [Refresh the view in useFocusSession on every tick and complete on time](hook-tick-and-complete.md) | app | Suhovius | S | T5, T6 | todo | — |

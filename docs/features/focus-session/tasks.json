@@ -77,7 +77,7 @@
         "src/infra/systemClock.test.ts"
       ],
       "file": "docs/features/focus-session/tasks/clock-adapter.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T5",

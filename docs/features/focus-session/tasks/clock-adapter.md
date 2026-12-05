@@ -9,8 +9,8 @@ files_hint: ["src/app/clock.ts", "src/infra/systemClock.ts", "src/infra/systemCl
 owner: "Suhovius"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T4 — Add the Clock interface and the system clock adapter
