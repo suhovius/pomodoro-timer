@@ -18,7 +18,7 @@
         "src/domain/.gitkeep"
       ],
       "file": "docs/features/focus-session/tasks/domain-session-view.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T2",

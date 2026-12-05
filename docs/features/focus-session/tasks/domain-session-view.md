@@ -9,8 +9,8 @@ files_hint: ["src/domain/focusSession.ts", "src/domain/focusSession.test.ts", "s
 owner: "Suhovius"
 estimate: "S"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T1 — Add the focus session model, start rule and view in domain
