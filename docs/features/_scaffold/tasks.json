@@ -1,0 +1,15 @@
+{
+  "slug": "_scaffold",
+  "tasks": [
+    { "id": "S1", "title": "Create the Vite + React + TypeScript project, the layer folders and the entry point", "layer": "scaffold", "deps": [],
+      "acs": [], "dod": "npm install succeeds, npm run build succeeds and the dev server serves the page", "files_hint": ["package.json", "index.html", "vite.config.ts", "tsconfig.json", "src/main.tsx", "src/domain/", "src/app/", "src/infra/", "src/ui/", ".gitignore"] },
+    { "id": "S2", "title": "Wire Vitest, Testing Library, ESLint and a boot smoke test", "layer": "scaffold", "deps": ["S1"],
+      "acs": [], "dod": "npm test runs green including an app-boots smoke test, and npm run lint passes", "files_hint": ["eslint.config.js", "vite.config.ts", "src/ui/App.test.tsx"] },
+    { "id": "S3", "title": "Add the storage adapter baseline with a versioned record (no database or migration tool)", "layer": "scaffold", "deps": ["S2"],
+      "acs": [], "dod": "tests show a default versioned record round-trips and missing or damaged data falls back to defaults; the migration-tool part of the smoke test is not applicable", "files_hint": ["src/app/", "src/infra/"] },
+    { "id": "S4", "title": "Add the GitHub Actions workflow (lint, test, build)", "layer": "scaffold", "deps": ["S2"],
+      "acs": [], "dod": "the workflow file is valid and runs npm ci, npm run lint, npm test and npm run build on Node 26", "files_hint": [".github/workflows/ci.yml"] },
+    { "id": "S5", "title": "Write CLAUDE.md from the foundation conventions", "layer": "scaffold", "deps": ["S1"],
+      "acs": [], "dod": "CLAUDE.md reflects the conventions in docs/architecture-map.md", "files_hint": ["CLAUDE.md"] }
+  ]
+}
