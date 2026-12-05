@@ -3,6 +3,9 @@
   --color-background: #ffffff;
   --font-family: system-ui, sans-serif;
   --space-page: 2rem;
+  --space-gap: 1rem;
+  --space-control: 0.5rem 1.25rem;
+  --font-size-time: 4rem;
 }
 
 body {

@@ -9,8 +9,8 @@ files_hint: ["src/ui/FocusTimer.tsx", "src/ui/FocusTimer.module.css", "src/ui/Fo
 owner: "Suhovius"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T9 — Build the FocusTimer component for every SCR-01 state

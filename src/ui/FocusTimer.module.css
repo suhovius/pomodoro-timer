@@ -1,0 +1,27 @@
+.timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-gap);
+}
+
+.label {
+  margin: 0;
+}
+
+.time {
+  margin: 0;
+  font-size: var(--font-size-time);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-gap);
+}
+
+.action {
+  padding: var(--space-control);
+  font: inherit;
+  cursor: pointer;
+}
