@@ -13,7 +13,7 @@
 | T3 | [Raise the saved record to version 2 with a tested conversion from version 1](saved-record-v2.md) | migration | Suhovius | S | T1 | done | COMMIT |
 | T4 | [Add the Clock interface and the system clock adapter](clock-adapter.md) | infra | Suhovius | S | — | done | COMMIT |
 | T5 | [Add the Ticker interface and the browser ticker adapter](ticker-adapter.md) | infra | Suhovius | S | — | done | COMMIT |
-| T6 | [Create useFocusSession that restores the saved session on open](hook-restore-session.md) | app | Suhovius | M | T2, T3, T4 | todo | — |
+| T6 | [Create useFocusSession that restores the saved session on open](hook-restore-session.md) | app | Suhovius | M | T2, T3, T4 | done | COMMIT |
 | T7 | [Refresh the view in useFocusSession on every tick and complete on time](hook-tick-and-complete.md) | app | Suhovius | S | T5, T6 | todo | — |
 | T8 | [Add start, pause, resume and stop actions that save to useFocusSession](hook-actions-and-save.md) | app | Suhovius | M | T7 | todo | — |
 | T9 | [Build the FocusTimer component for every SCR-01 state](focus-timer-component.md) | ui | Suhovius | M | T8 | todo | — |

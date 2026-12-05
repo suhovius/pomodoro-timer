@@ -119,7 +119,7 @@
         "src/app/useFocusSession.test.ts"
       ],
       "file": "docs/features/focus-session/tasks/hook-restore-session.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T7",
