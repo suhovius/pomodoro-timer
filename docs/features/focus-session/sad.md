@@ -405,6 +405,7 @@ ADR files live under `docs/features/focus-session/adr/`. Inherited project decis
 | Background tabs throttle timers, so the screen can be stale while hidden | Low | Remaining time is derived from the end time, and the ticker fires on the page becoming visible (AC-10) | Suhovius |
 | Two open tabs overwrite each other's session; the last action wins | Low | Accepted non-goal (spec §3); a tab picks up the other's session on reload | Suhovius |
 | Moving the device clock back far enough discards a running session as implausible | Low | Accepted edge case (spec §3) | Suhovius |
+| A session discarded on a tick or on open stays saved, so after the clock is corrected a reopening can restore it, or show it completed | Low | Accepted edge case (spec §3, review 2026-12-05 F6); `todays-count` must allow for it when deciding what to count | Suhovius, before `todays-count` design |
 | `architecture-map.md` `reflects_commit` is `deecdd3`, before the skeleton was built at `6ac39ac` | Low | The skeleton matches the planned layout; re-run `survey` if later features find drift | Suhovius |
 
 **Accepted debt (acceptable in v1, plan to fix later):**
