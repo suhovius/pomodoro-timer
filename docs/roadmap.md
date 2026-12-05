@@ -20,7 +20,7 @@ A user can run focus sessions with their following breaks in the browser and see
 | # | Step | Source | Size | Status |
 |---|---|---|:---:|---|
 | 1 | **Project skeleton** (`_scaffold`): the app builds, boots and runs its tests, with the storage baseline and CI workflow in place | [architecture-map.md](architecture-map.md) `## Stack` | S | idea |
-| 2 | **Focus session** (`focus-session`): the user starts a 25-minute focus interval, watches the remaining time and sees on screen when it ends | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | building → [features/focus-session/](features/focus-session/spec.md) |
+| 2 | **Focus session** (`focus-session`): the user starts a 25-minute focus interval, watches the remaining time and sees on screen when it ends | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | shipped → [features/focus-session/](features/focus-session/spec.md) |
 | 3 | **Breaks** (`breaks`): a 5-minute short break follows a focus session, and a 15-minute long break follows every 4th one | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | idea |
 | 4 | **Today's count** (`todays-count`): the user sees how many focus sessions they completed today, including after reopening the app | [idea-brief.md](idea-brief.md) `## 7. Recommendation` | S | idea |
 
@@ -77,3 +77,4 @@ Breaks and Today's count do not depend on each other. They sit in separate waves
 
 | Step | Shipped | Link |
 |---|---|---|
+| 2 · Focus session (`focus-session`) | 2026-12-05 | [changelog](features/focus-session/_ship/changelog.md) |
