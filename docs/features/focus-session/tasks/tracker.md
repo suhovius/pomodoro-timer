@@ -22,6 +22,6 @@
 | T12 | [Reject a session made impossible by the clock while the app is open](clock-moved-back.md) | app | Suhovius | S | T11 | done | COMMIT |
 | T13 | [Keep keyboard focus after actions and announce state changes](keyboard-focus-and-status.md) | ui | Suhovius | S | T12 | done | COMMIT |
 | T14 | [Keep keyboard focus when a tick removes the Stop button](stop-removed-by-tick.md) | ui | Suhovius | S | T13 | done | COMMIT |
-| T15 | [Bring the design documents up to date with the review fixes](sync-documents-with-fixes.md) | docs | Suhovius | S | T14 | todo | — |
+| T15 | [Bring the design documents up to date with the review fixes](sync-documents-with-fixes.md) | docs | Suhovius | S | T14 | done | COMMIT |
 
 **Total:** 15 tasks, ~5 person-days plus four review follow-ups (T12 to T15).

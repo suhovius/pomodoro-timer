@@ -70,12 +70,13 @@ Examples:
 
 | Action | `session` before | `session` after |
 |---|---|---|
-| start | `null`, or `running` with a past `endsAt` | `running`, `endsAt` = now + 25 minutes |
+| start | `null`, `running` with a past `endsAt`, or an implausible `running` session | `running`, `endsAt` = now + 25 minutes |
 | pause | `running` with `endsAt` ahead | `paused`, `remainingMs` = `endsAt` − now |
 | resume | `paused` | `running`, `endsAt` = now + `remainingMs` |
 | stop | `paused`, or `running` with `endsAt` ahead | `null` |
+| pause or stop | implausible: `running` with `endsAt` more than 25 minutes ahead, after the clock was moved back | `null` |
 
-Ticks, completion and opening the app write nothing.
+Ticks, completion and opening the app write nothing. A tick or opening the app can drop an implausible session from the screen, but it stays saved until the next write (spec §3).
 
 ## Reading a saved record
 
@@ -84,7 +85,7 @@ Ticks, completion and opening the app write nothing.
 | nothing, unreadable, not JSON, not an object, or an unknown version | default record |
 | version 1 | converted to version 2 with `session: null` |
 | version 2 with a missing or wrongly shaped `session` | default record |
-| version 2 with a well-shaped session | returned as is; `app` then drops it if `isPlausible` fails (AC-12) |
+| version 2 with a well-shaped session | returned as is; `app` then drops it if `isPlausible` fails (AC-12), and repeats that check on every tick and before every action |
 
 A refused write is ignored and the session continues in memory (AC-13).
 

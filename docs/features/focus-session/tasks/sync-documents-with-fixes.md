@@ -9,8 +9,8 @@ files_hint: ["docs/features/focus-session/sad.md", "docs/features/focus-session/
 owner: "Suhovius"
 estimate: "S"
 context_budget: "S"
-status: "todo"
-step: "—"
+status: "done"
+step: "COMMIT"
 ---
 
 # T15 — Bring the design documents up to date with the review fixes
@@ -71,4 +71,4 @@ Review finding F5 ([review-2026-12-05.md](../_review/review-2026-12-05.md)): the
 
 ## Definition of Done
 
-- [ ] sad.md §6, §10 and §12, data-model.md, the spec Test plan and screens.md describe the check on a tick and before an action, the new write of no session, the T12 to T14 test cases and the focus and status-region rules; no code change.
+- [x] sad.md §6, §10 and §12, data-model.md, the spec Test plan and screens.md describe the check on a tick and before an action, the new write of no session, the T12 to T14 test cases and the focus and status-region rules; no code change.

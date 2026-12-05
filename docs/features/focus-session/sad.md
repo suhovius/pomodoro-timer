@@ -120,7 +120,7 @@ src/
 │   ├── stateStore.ts          SavedState version 2 = { version, session }; StateStore interface (existing)
 │   ├── clock.ts               Clock interface: now()
 │   ├── ticker.ts              Ticker interface: subscribe(onTick) → unsubscribe
-│   └── useFocusSession.ts     loads once, drops implausible sessions, re-evaluates view on each tick,
+│   └── useFocusSession.ts     loads once, drops implausible sessions (on open, tick, action), re-evaluates view on each tick,
 │                              saves on each action; returns view + start/pause/resume/stop
 ├── infra/
 │   ├── localStorageStore.ts   reads version 1 or 2, converts 1 → 2 (no session), validates shape (existing, extended)
@@ -174,10 +174,15 @@ sequenceDiagram
     end
     loop on every tick, about four times a second and when the page becomes visible
         Infra-->>Hook: tick
-        Hook->>Rules: view of session at now
-        Rules-->>Hook: running with remaining time, or completed once end time has passed
-        Hook-->>UI: remaining time and state
-        UI-->>PomodoroUser: shows mm:ss, or the completion with the offer to start again
+        Hook->>Rules: is the session plausible at now
+        alt implausible, the clock was moved back leaving more than 25 minutes
+            Hook-->>UI: ready state, nothing saved
+        else plausible
+            Hook->>Rules: view of session at now
+            Rules-->>Hook: running with remaining time, or completed once end time has passed
+            Hook-->>UI: remaining time and state
+        end
+        UI-->>PomodoroUser: shows mm:ss, the completion with the offer to start again, or the ready state
     end
 ```
 
@@ -209,7 +214,7 @@ sequenceDiagram
     UI-->>PomodoroUser: shows the restored state
 ```
 
-Pause, resume and stop follow flow 1's action path: the hook applies the rule (`pause` stores the remaining time, `resume` stores `now + remaining` as the end time, `stop` clears the session) and saves once. The `sequences` stage maps every spec §5 AC onto these flows or new ones.
+Pause, resume and stop follow flow 1's action path: the hook applies the rule (`pause` stores the remaining time, `resume` stores `now + remaining` as the end time, `stop` clears the session) and saves once. Before applying the rule, the hook checks plausibility at now: an implausible session counts as no session, so pause or stop on it shows the ready state and saves that there is no session. The `sequences` stage maps every spec §5 AC onto these flows or new ones.
 
 ### Start a focus session
 
@@ -337,7 +342,7 @@ sequenceDiagram
 | AC-06 | Stop a focus session early |
 | AC-08, AC-09, AC-11 | Critical flow 2, running, ended and paused branches |
 | AC-10 | Critical flow 1, tick when the page becomes visible |
-| AC-12 | Critical flow 2, defaults and implausible branches |
+| AC-12 | Critical flow 2, defaults and implausible branches; critical flow 1, implausible branch on a tick and the check before an action |
 | AC-13 | Refused-write branches in start, pause and resume, and stop |
 | AC-14 | Critical flow 2: another browser has no saved record, so it gets defaults and the ready state |
 
@@ -357,11 +362,11 @@ sequenceDiagram
 | Concept | Convention | Where defined |
 |---|---|---|
 | Timekeeping | Remaining time = end time − `Clock.now()`; paused sessions hold remaining time and need no clock; never count ticks | architecture-map `## Conventions`; [ADR-0001](adr/0001-save-session-as-end-time-or-frozen-remaining.md) |
-| Screen refresh | `Ticker` fires every 250 ms and immediately on the page becoming visible; a tick only re-reads the clock and re-renders, it never writes | here, §4 choice 3 |
+| Screen refresh | `Ticker` fires every 250 ms and immediately on the page becoming visible; a tick re-reads the clock and re-renders, dropping a session the clock made implausible; it never writes | here, §4 choice 3 |
 | Displayed time | Whole seconds rounded up, as `mm:ss`: 25:00 right after starting, and the completion instead of 00:00 when the end time is reached | here |
 | Persistence | Only `src/infra/` touches `localStorage`; versioned record, version 2 for this feature with a tested 1 → 2 conversion; saved on start, pause, resume and stop only | project ADR-0003; CLAUDE.md |
 | Error handling | Missing, unreadable, wrongly shaped or implausible data falls back to the ready state; a refused write is ignored silently and the session continues in memory | architecture-map `## Conventions`; spec AC-12, AC-13 |
-| Validation | `infra` checks the record's shape; `domain` `isPlausible` checks the rules (running end time no more than 25 minutes ahead; paused remaining time above zero and at most 25 minutes) | here |
+| Validation | `infra` checks the record's shape; `domain` `isPlausible` checks the rules (running end time no more than 25 minutes ahead; paused remaining time above zero and at most 25 minutes); `app` applies it on open, on every tick and before every action | here |
 | Authentication / authorization | None: no accounts; a session belongs to the browser and site that saved it | spec §6.1, AC-14 |
 | ID strategy | None needed | architecture-map `## Conventions` |
 | Logging / observability | None: no server; no console noise in production | — |
@@ -388,7 +393,7 @@ ADR files live under `docs/features/focus-session/adr/`. Inherited project decis
 **QG-2. Durability of the session**
 - **When:** the app is reopened with a running, paused, completed, missing, version-1, damaged or implausible saved record, or the browser refuses writes.
 - **Then:** running and paused sessions are restored in 100 % of reopenings where the browser allows saving; damaged or implausible data opens the ready state; a refused write leaves the session running in the open app (spec §6, AC-12, AC-13).
-- **How verify:** `infra` tests of `localStorageStore` with fake storage: version 1 converts to version 2, wrong shapes fall back to defaults, a throwing `setItem` is swallowed; `domain` tests of `isPlausible`; `app` tests that mount the hook over each saved case and assert the restored view.
+- **How verify:** `infra` tests of `localStorageStore` with fake storage: version 1 converts to version 2, wrong shapes fall back to defaults, a throwing `setItem` is swallowed; `domain` tests of `isPlausible`; `app` tests that mount the hook over each saved case and assert the restored view, and that move the fake clock back before a tick and before each action.
 
 **QG-3. Responsiveness of actions**
 - **When:** the Pomodoro user starts, pauses, resumes or stops a focus session.
@@ -425,4 +430,4 @@ ADR files live under `docs/features/focus-session/adr/`. Inherited project decis
 | ready state | The screen with no running or paused session and the offer to start a focus session (spec AC-06, AC-12) — not yet in CONTEXT.md; candidate for `/sdd:glossary` |
 | end time | The moment a running focus session completes, saved in the record (ADR-0001) |
 | saved record | The single versioned entry the app keeps in the browser's storage; version 2 adds the session (project ADR-0003) |
-| tick | A ticker signal that makes the app re-read the clock and re-render; it never changes the session |
+| tick | A ticker signal that makes the app re-read the clock and re-render; it never saves, and changes the session only by dropping one the clock made implausible |
