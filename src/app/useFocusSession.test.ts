@@ -145,3 +145,117 @@ describe('ticking', () => {
     expect(listeners.size).toBe(0)
   })
 })
+
+describe('actions', () => {
+  const END = NOW + FOCUS_DURATION_MS
+  const running: FocusSession = { status: 'running', endsAt: END }
+  const paused: FocusSession = { status: 'paused', remainingMs: 754_000 }
+
+  function savedWith(session: FocusSession | null): SavedState {
+    return { version: STATE_VERSION, session }
+  }
+
+  test('AC-01 start creates a running session ending 25 minutes ahead and saves it once', () => {
+    const { result, store, advance } = setup(null)
+    advance(5000)
+
+    act(() => result.current.start())
+
+    expect(result.current.view).toEqual({ state: 'running', remainingMs: FOCUS_DURATION_MS })
+    expect(store.save.mock.calls).toEqual([[savedWith({ status: 'running', endsAt: END + 5000 })]])
+  })
+
+  test('AC-03 start from a completed session begins a new one and saves it', () => {
+    const { result, store } = setup({ status: 'running', endsAt: NOW - 1 })
+
+    act(() => result.current.start())
+
+    expect(result.current.view).toEqual({ state: 'running', remainingMs: FOCUS_DURATION_MS })
+    expect(store.save.mock.calls).toEqual([[savedWith(running)]])
+  })
+
+  test.each([
+    ['running', running],
+    ['paused', paused],
+  ])('AC-07 start is ignored while a session is %s, saving nothing', (state, session) => {
+    const { result, store } = setup(session)
+
+    act(() => result.current.start())
+
+    expect(result.current.view.state).toBe(state)
+    expect(store.save).not.toHaveBeenCalled()
+  })
+
+  test('AC-04 pause freezes the remaining time and saves it', () => {
+    const { result, store, advance, tick } = setup(running)
+    advance(60_000)
+
+    act(() => result.current.pause())
+    advance(60_000)
+    tick()
+
+    expect(result.current.view).toEqual({ state: 'paused', remainingMs: 1_440_000 })
+    expect(store.save.mock.calls).toEqual([
+      [savedWith({ status: 'paused', remainingMs: 1_440_000 })],
+    ])
+  })
+
+  test('AC-05 resume sets a new end time from the frozen value and saves it', () => {
+    const { result, store, advance, tick } = setup(paused)
+    advance(3_600_000)
+
+    act(() => result.current.resume())
+
+    expect(result.current.view).toEqual({ state: 'running', remainingMs: 754_000 })
+    expect(store.save.mock.calls).toEqual([
+      [savedWith({ status: 'running', endsAt: NOW + 4_354_000 })],
+    ])
+
+    advance(754_000)
+    tick()
+    expect(result.current.view).toEqual({ state: 'completed' })
+  })
+
+  test.each([
+    ['running', running],
+    ['paused', paused],
+  ])('AC-06 stop discards a %s session and saves that there is none', (_, session) => {
+    const { result, store } = setup(session)
+
+    act(() => result.current.stop())
+
+    expect(result.current.view).toEqual({ state: 'ready' })
+    expect(store.save.mock.calls).toEqual([[savedWith(null)]])
+  })
+
+  test.each(['pause', 'stop'] as const)(
+    'AC-06 %s after the end but before the next tick shows completed, saving nothing',
+    (action) => {
+      const { result, store, advance } = setup(running)
+      advance(FOCUS_DURATION_MS)
+
+      act(() => result.current[action]())
+
+      expect(result.current.view).toEqual({ state: 'completed' })
+      expect(store.save).not.toHaveBeenCalled()
+    },
+  )
+
+  test('AC-13 all actions work in memory when the store keeps nothing', () => {
+    // The fake store discards every write: load keeps returning the first record.
+    const { result, advance, tick } = setup(null)
+
+    act(() => result.current.start())
+    advance(1000)
+    act(() => result.current.pause())
+    expect(result.current.view).toEqual({ state: 'paused', remainingMs: 1_499_000 })
+    act(() => result.current.resume())
+    expect(result.current.view).toEqual({ state: 'running', remainingMs: 1_499_000 })
+    act(() => result.current.stop())
+    expect(result.current.view).toEqual({ state: 'ready' })
+    act(() => result.current.start())
+    advance(FOCUS_DURATION_MS)
+    tick()
+    expect(result.current.view).toEqual({ state: 'completed' })
+  })
+})

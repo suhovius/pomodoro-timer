@@ -9,8 +9,8 @@ files_hint: ["src/app/useFocusSession.ts", "src/app/useFocusSession.test.ts"]
 owner: "Suhovius"
 estimate: "M"
 context_budget: "M"
-status: "todo"
-step: ""
+status: "done"
+step: "COMMIT"
 ---
 
 # T8 — Add start, pause, resume and stop actions that save to useFocusSession
