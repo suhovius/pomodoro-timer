@@ -44,6 +44,10 @@ flowchart LR
     T13["T13 ui: keyboard focus + status"]
     T11 --> T12
     T12 --> T13
+    T14["T14 ui: focus when Stop is removed"]
+    T13 --> T14
+    T15["T15 docs: sync with the fixes"]
+    T14 --> T15
 ```
 
 Parallel starts: T1, T4 and T5. After T1, T2 and T3 can run side by side.
@@ -67,6 +71,8 @@ See [tracker.md](./tracker.md) for status. Machine contract: [tasks.json](../tas
 | T11 | [Add app-level tests for reopening, bad saved data and refused writes](reopen-integration-tests.md) | tests | T10 | reopen + failure integration tests |
 | T12 | [Reject a session made impossible by the clock while the app is open](clock-moved-back.md) | app | T11 | review follow-up |
 | T13 | [Keep keyboard focus after actions and announce state changes](keyboard-focus-and-status.md) | ui | T12 | review follow-up |
+| T14 | [Keep keyboard focus when a tick removes the Stop button](stop-removed-by-tick.md) | ui | T13 | review follow-up |
+| T15 | [Bring the design documents up to date with the review fixes](sync-documents-with-fixes.md) | docs | T14 | review follow-up |
 
 ## Risks / Hard rules
 

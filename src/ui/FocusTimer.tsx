@@ -1,4 +1,4 @@
-import { useRef, type Ref } from 'react'
+import { useCallback, useRef, type Ref } from 'react'
 import type { FocusSessionControls } from '../app/useFocusSession'
 import styles from './FocusTimer.module.css'
 
@@ -38,7 +38,17 @@ export function FocusTimer({ view, start, pause, resume, stop }: FocusSessionCon
         ? { label: 'Resume', onClick: resume }
         : { label: 'Start focus session', onClick: start }
 
-  /** Stop's own button disappears, so focus moves to the first one, which always stays. */
+  /**
+   * Runs the cleanup just before Stop is removed. A tick can remove it while it has focus.
+   * The callback must stay the same between renders, or the cleanup would run on every one.
+   */
+  const keepFocusFromStop = useCallback((button: HTMLButtonElement | null) => {
+    return () => {
+      if (document.activeElement === button) firstButton.current?.focus()
+    }
+  }, [])
+
+  /** A click does not focus a button in every browser, so pressing Stop moves focus itself. */
   function stopAndKeepFocus() {
     firstButton.current?.focus()
     stop()
@@ -57,7 +67,7 @@ export function FocusTimer({ view, start, pause, resume, stop }: FocusSessionCon
         {/* One element across states, so that keyboard focus stays on it. */}
         <Action ref={firstButton} {...first} />
         {(view.state === 'running' || view.state === 'paused') && (
-          <Action label="Stop" onClick={stopAndKeepFocus} />
+          <Action ref={keepFocusFromStop} label="Stop" onClick={stopAndKeepFocus} />
         )}
       </div>
     </section>

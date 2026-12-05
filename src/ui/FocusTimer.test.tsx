@@ -106,6 +106,9 @@ function Harness({ initial }: { initial: FocusView['state'] }) {
       <button type="button" onClick={() => setState('completed')}>
         time runs out
       </button>
+      <button type="button" onClick={() => setState('ready')}>
+        session is dropped
+      </button>
     </>
   )
 }
@@ -142,6 +145,31 @@ describe('keyboard focus', () => {
     expect(document.activeElement).toBe(
       screen.getByRole('button', { name: 'Start focus session' }),
     )
+  })
+
+  test.each<[string, FocusView['state'], string]>([
+    ['AC-03 completion', 'running', 'time runs out'],
+    ['AC-12 a dropped session', 'running', 'session is dropped'],
+    ['AC-12 a dropped paused session', 'paused', 'session is dropped'],
+  ])('%s moves focus from the removed Stop to the first action', (_, initial, event) => {
+    render(<Harness initial={initial} />)
+    screen.getByRole('button', { name: 'Stop' }).focus()
+
+    fireEvent.click(screen.getByRole('button', { name: event }))
+
+    expect(document.activeElement).toBe(
+      screen.getByRole('button', { name: 'Start focus session' }),
+    )
+  })
+
+  test('AC-03 completion leaves focus outside the timer alone', () => {
+    render(<Harness initial="running" />)
+    const outside = screen.getByRole('button', { name: 'time runs out' })
+    outside.focus()
+
+    fireEvent.click(outside)
+
+    expect(document.activeElement).toBe(outside)
   })
 
   test('opening the screen does not take focus', () => {
