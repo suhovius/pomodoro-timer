@@ -210,7 +210,7 @@
         "src/ui/App.test.tsx"
       ],
       "file": "docs/features/focus-session/tasks/wire-app.md",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": "T11",
